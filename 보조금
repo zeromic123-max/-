@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 에너지바우처 지원금 계산기 | 난방비 지원금 조회</title>
+<meta name="description" content="2026년 에너지바우처 난방비 지원금 계산기. 임산부, 65세 이상 시니어, 다자녀 가정의 가구원별 예상 지원금과 잔액을 확인하세요.">
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:24px 16px;
+ background:#f0f5f3;
+ font-family:system-ui,sans-serif;
+ color:#20332c;
+ line-height:1.6;
+}
+main{
+ max-width:560px;
+ margin:auto;
+ background:white;
+ padding:26px;
+ border-radius:22px;
+ box-shadow:0 8px 30px #00000010;
+}
+h1{
+ font-size:26px;
+ text-align:center;
+ color:#176b50;
+ line-height:1.4;
+}
+.subtitle{
+ text-align:center;
+ color:#65756d;
+ font-size:14px;
+}
+label{
+ display:block;
+ font-weight:700;
+ margin:22px 0 8px;
+}
+select,input{
+ width:100%;
+ padding:15px;
+ border:1px solid #cbd5d1;
+ border-radius:10px;
+ font-size:18px;
+ background:white;
+ color:#20332c;
+}
+.result{
+ background:#edf7f1;
+ padding:22px;
+ border-radius:16px;
+ margin:24px 0;
+ text-align:center;
+}
+.amount{
+ font-size:25px;
+ font-weight:700;
+}
+.balance{
+ font-size:36px;
+ font-weight:800;
+ color:#14805c;
+}
+button,.link{
+ display:block;
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:10px;
+ background:#14805c;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ text-decoration:none;
+ text-align:center;
+ margin-top:12px;
+ cursor:pointer;
+}
+.secondary{
+ background:#edf3ef;
+ color:#176b50;
+}
+.notice{
+ font-size:13px;
+ color:#68756f;
+ margin-top:20px;
+}
+.warning{color:#a64c13}
+.date{
+ text-align:center;
+ font-size:15px;
+}
+</style>
+</head>
+<body>
+<main>
+<h1>2026 에너지바우처<br>난방비 지원금 계산기</h1>
+
+<p class="subtitle">
+임산부 · 65세 이상 시니어 · 다자녀 가정
+</p>
+
+<label for="people">가구원 수 선택</label>
+<select id="people" onchange="calculate()">
+ <option value="1">1인 가구</option>
+ <option value="2">2인 가구</option>
+ <option value="3">3인 가구</option>
+ <option value="4" selected>4인 이상 가구</option>
+</select>
+
+<label for="type">지원 유형</label>
+<select id="type" onchange="calculate()">
+ <option value="normal">일반 에너지바우처</option>
+ <option value="summer">하절기만 지원</option>
+</select>
+
+<label for="used">이미 사용한 지원금 (원)</label>
+<input id="used" type="number"
+ min="0" step="1" value="0"
+ inputmode="numeric"
+ oninput="calculate()">
+
+<div class="result" aria-live="polite">
+ 예상 총 지원금
+ <div class="amount" id="total">701,300원</div>
+ <hr>
+ 예상 남은 지원금
+ <div class="balance" id="balance">701,300원</div>
+ <p class="warning" id="warning"></p>
+</div>
+
+<div class="date">
+ 신청 마감: 2026년 12월 31일<br>
+ 일반 바우처 사용 기한: 2027년 5월 31일
+</div>
+
+<button class="secondary" onclick="resetCalc()">
+ 다시 계산하기
+</button>
+
+<a class="link"
+ href="https://www.energyv.or.kr"
+ target="_blank" rel="noopener noreferrer">
+ 공식 에너지바우처 잔액 조회
+</a>
+
+<a class="link secondary"
+ href="https://www.bokjiro.go.kr"
+ target="_blank" rel="noopener noreferrer">
+ 복지로 온라인 신청
+</a>
+
+<div class="notice">
+ <p>상담센터:
+ <a href="tel:16003190">1600-3190</a></p>
+ <p>소득기준과 세대원 특성기준을 모두
+ 충족해야 지원받을 수 있습니다.</p>
+ <p>본 계산기는 비공식 모의 계산기입니다.
+ 실제 지원금과 잔액은 공식 홈페이지에서
+ 확인하시기 바랍니다.</p>
+ <p>입력 정보는 별도로 수집하거나
+ 서버에 전송하지 않습니다.</p>
+ <p>기준일: 2026년 12월 5일</p>
+ <p>자료 출처:
+ <a href="https://www.energyv.or.kr/info/support_info.do">
+ 한국에너지공단 공식 지원 안내
+ </a></p>
+</div>
+</main>
+
+<script>
+const amounts = {
+ normal: {
+  1:295200, 2:407500,
+  3:532700, 4:701300
+ },
+ summer: {
+  1:40700, 2:58800,
+  3:75800, 4:102000
+ }
+};
+
+function calculate(){
+ const people =
+  document.getElementById("people").value;
+ const type =
+  document.getElementById("type").value;
+ const used = Math.max(0, Math.floor(Number(
+  document.getElementById("used").value
+ ) || 0));
+
+ const total = amounts[type][people];
+ const balance = Math.max(0,total-used);
+
+ document.getElementById("total").textContent =
+  total.toLocaleString("ko-KR")+"원";
+
+ document.getElementById("balance").textContent =
+  balance.toLocaleString("ko-KR")+"원";
+
+ document.getElementById("warning").textContent =
+  type === "summer"
+  ? "하절기 전용 지원금은 겨울철 사용이 불가능합니다."
+  : "";
+}
+
+function resetCalc(){
+ document.getElementById("people").value="4";
+ document.getElementById("type").value="normal";
+ document.getElementById("used").value="0";
+ calculate();
+}
+calculate();
+</script>
+</body>
+</html>
